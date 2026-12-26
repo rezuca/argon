@@ -1,0 +1,86 @@
+# Argon (Ar, 18) v1.0.0 — Titanium (.ti) Policy & Health Guardrails
+# Compiles cleanly with `titanium-cc emit argon_policy.ti` and links `-L. -largon_sys`.
+# Follows titanium.c emit rules: extern fn, int64_t ABI, let mut, no '[' / match / str().
+
+extern fn argon_ffi_version() -> str
+extern fn argon_ffi_doctor(rootfs: str, fix: int) -> int
+extern fn argon_ffi_ps() -> int
+
+fn policy_clamp_mem_mb(req_mb: int) -> int {
+    if req_mb < 16 {
+        return 16
+    }
+    if req_mb > 16384 {
+        return 16384
+    }
+    return req_mb
+}
+
+fn policy_clamp_cpu_pct(req_pct: int) -> int {
+    if req_pct < 5 {
+        return 5
+    }
+    if req_pct > 800 {
+        return 800
+    }
+    return req_pct
+}
+
+fn policy_clamp_pids(req_pids: int) -> int {
+    if req_pids < 4 {
+        return 4
+    }
+    if req_pids > 4096 {
+        return 4096
+    }
+    return req_pids
+}
+
+fn policy_check_budget(mem_mb: int, cpu_pct: int, pids: int) -> int {
+    let m = policy_clamp_mem_mb(mem_mb)
+    let c = policy_clamp_cpu_pct(cpu_pct)
+    let p = policy_clamp_pids(pids)
+    print(m)
+    print(c)
+    print(p)
+    if m == mem_mb {
+        if c == cpu_pct {
+            if p == pids {
+                print("[argon:policy] budget -> approved")
+                return 0
+            }
+        }
+    }
+    print("[argon:policy] budget -> clamped")
+    return 1
+}
+
+fn policy_health_retry(attempts: int) -> int {
+    let mut i = 1
+    while i <= attempts {
+        print("[argon:policy] health probe attempt:")
+        print(i)
+        let rc = argon_ffi_doctor("", 0)
+        if rc == 0 {
+            print("[argon:policy] health -> ok")
+            return 0
+        }
+        i = i + 1
+    }
+    print("[argon:policy] health -> failed")
+    return 1
+}
+
+fn policy_main() -> int {
+    print("[argon:policy] runtime=" + argon_ffi_version())
+    policy_check_budget(256, 100, 64)
+    policy_check_budget(4, 9999, 1)
+    let hr = policy_health_retry(2)
+    let pr = argon_ffi_ps()
+    if hr != 0 {
+        return hr
+    }
+    return pr
+}
+
+policy_main()

@@ -1,0 +1,34 @@
+# Argon (Ar, 18) v1.0.0 — Titanium FFI smoke driver for libargon_sys.{a,so}
+# Uses Titanium's native top-level `extern fn name(param: type) -> ret` syntax
+# aligned to ti_to_c_type(): int -> int64_t, str -> const char *.
+
+extern fn argon_ffi_version() -> str
+extern fn argon_ffi_pull(image_ref: str) -> int
+extern fn argon_ffi_doctor(rootfs: str, fix: int) -> int
+extern fn argon_ffi_ps() -> int
+extern fn argon_ffi_stop(id: str) -> int
+extern fn argon_ffi_rm(id: str) -> int
+extern fn argon_ffi_seal(in_path: str, out_path: str, passphrase: str) -> int
+extern fn argon_ffi_unseal(in_path: str, out_path: str, passphrase: str) -> int
+
+fn ffi_status(name: str, rc: int) -> int {
+    if rc == 0 {
+        print("[argon:ffi] " + name + " -> ok")
+    } else {
+        print("[argon:ffi] " + name + " -> err")
+    }
+    return rc
+}
+
+fn run_smoke() -> int {
+    print("[argon:ffi] library: libargon_sys.so")
+    print("[argon:ffi] version: " + argon_ffi_version())
+    let rc1 = ffi_status("doctor", argon_ffi_doctor("", 0))
+    let rc2 = ffi_status("ps", argon_ffi_ps())
+    if rc1 != 0 {
+        return rc1
+    }
+    return rc2
+}
+
+run_smoke()

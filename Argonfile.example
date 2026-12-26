@@ -1,0 +1,7 @@
+# Argon (Ar, 18) — Example Argonfile
+FROM alpine:3.20
+ENV ARGON_ENV=prod
+WORKDIR /app
+COPY ./bin/server /app/server
+RUN chmod +x /app/server
+CMD ["/app/server", "--port", "8080"]

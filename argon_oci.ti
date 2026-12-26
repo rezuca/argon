@@ -1,0 +1,23 @@
+# Argon (Ar, 18) v1.0.0 — Titanium (.ti) OCI Registry Client
+# Compiles cleanly with `titanium-cc emit argon_oci.ti` and links `-L. -largon_sys`.
+
+extern fn argon_ffi_version() -> str
+extern fn argon_ffi_pull(image_ref: str) -> int
+
+fn oci_check_pull(image_ref: str) -> int {
+    print("[argon:oci:ti] runtime=" + argon_ffi_version())
+    print("[argon:oci:ti] pulling " + image_ref)
+    let rc = argon_ffi_pull(image_ref)
+    if rc == 0 {
+        print("[argon:oci:ti] ready -> " + image_ref)
+    } else {
+        print("[argon:oci:ti] pull failed -> " + image_ref)
+    }
+    return rc
+}
+
+fn oci_run() -> int {
+    return oci_check_pull("alpine:3.20")
+}
+
+oci_run()

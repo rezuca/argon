@@ -1,0 +1,16 @@
+# Argon v1.0.0 — Multi-service stack spec (Compose replacement)
+# Usage: ./argon-boot --stack-plan ArgonStack.example
+
+service api
+image   alpine:3.20
+port    8080:8080/tcp
+volume  appdata:/data
+env     ARGON_ENV=prod
+cmd     echo api up
+
+service worker
+depends_on api
+image   alpine:3.20
+volume  appdata:/data:ro
+env     ROLE=worker
+cmd     echo worker up

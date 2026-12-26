@@ -1,0 +1,25 @@
+# Argon (Ar, 18) v1.0.0 — Titanium (.ti) Multi-Service Stack Controller
+# Compiles cleanly with `titanium-cc emit argon_stack.ti` and links `-L. -largon_sys`.
+
+extern fn argon_ffi_version() -> str
+extern fn argon_ffi_doctor(rootfs: str, fix: int) -> int
+extern fn argon_ffi_ps() -> int
+
+fn stack_log(service: str, msg: str) -> int {
+    print("[argon:stack:ti] " + service + ": " + msg)
+    return 0
+}
+
+fn stack_health() -> int {
+    print("[argon:stack:ti] version=" + argon_ffi_version())
+    stack_log("api", "depends_on=none image=alpine:3.20 port=8080:8080/tcp")
+    stack_log("worker", "depends_on=api image=alpine:3.20 vol=appdata:/data:ro")
+    let rc1 = argon_ffi_doctor("", 0)
+    let rc2 = argon_ffi_ps()
+    if rc1 != 0 {
+        return rc1
+    }
+    return rc2
+}
+
+stack_health()

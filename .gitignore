@@ -1,0 +1,13 @@
+# Build artifacts
+*.o
+*.a
+*.so
+argon-boot
+titanium-cc
+ti-*
+*_gen.c
+
+# Local test & temp files
+*.argn
+*.out
+.argon/
