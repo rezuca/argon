@@ -214,4 +214,4 @@ sudo sh ./test_priv_linux.sh eth0
 
 ## License
 
-[Rezuca Open License v1.0](LICENSE) © 2026 **rezuca** (Rishad Alam)
+[Rezuca Open License v1.0](LICENSE) © 2026 **rezuca**
